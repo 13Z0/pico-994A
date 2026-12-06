@@ -528,7 +528,8 @@ default and the setting is remembered.
 Connect a [Raspberry Pi Debug Probe](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) or a USB-to-serial adapter to the board's UART pins: normally GPIO 0 (TX), GPIO 1 (RX) and
 GND. On the Adafruit Fruit Jam they are GPIO 44 (TX), GPIO 45 (RX) and GND on the 2x16
 header. These are the pins the emulator prints its startup banner on, so a working banner
-confirms the wiring.
+confirms the wiring. On the Fruit Jam with the Touch Deck the serial keyboard is not
+available, see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
 
 Any terminal program will do, as long as it is set to **115200 8N1 with software
 (XON/XOFF) flow control** and hardware (RTS/CTS) flow control turned off. With minicom:
@@ -725,6 +726,7 @@ Built for every RP2350 configuration `pico_shared` supports:
 | 15 | Olimex RP2040-PICO-PC with a Raspberry Pi Pico 2 |
 | 17 | Pico Computer 3 |
 | 18 | PCB for the Waveshare RP2350-PiZero |
+| 19 | Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](#fruit-jam-touch-deck) |
 
 HW_CONFIG 3 and 4 are RP2040-only boards; 11 is a deprecated pinout.
 
@@ -798,6 +800,26 @@ HW_CONFIG 18 build. The PCB design is not yet available.
 
 See also [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero)
 in the pico-infonesPlus readme.
+
+### Fruit Jam Touch Deck
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a
+320x240 display that plugs onto the Adafruit Fruit Jam and is used instead of a monitor.
+There is no HDMI output. It runs the HW_CONFIG 19 build: flash
+`pico994A_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
+
+- **Video:** the picture is shown as on a monitor, one pixel of the TI-99/4A to one pixel of
+  the display, with the border around it.
+- **Sound:** through the speaker or the headphone jack of the Fruit Jam. START + LEFT/RIGHT
+  sets the volume and SELECT + RIGHT toggles the VU meter, as on the Fruit Jam.
+- **Settings menu:** *Screen Mode*, *Scanline Type*, *Display Mode*, *External Audio* and
+  *Overscan fix in menu* are not offered: the display has no scanlines and no overscan, and
+  the sound always comes from the Fruit Jam. SELECT + UP/DOWN has no effect.
+- **Serial keyboard:** not available. The buttons of the Touch Deck use the pins of the
+  Fruit Jam's serial port.
+- **USB:** the USB-C port of the Fruit Jam appears on a computer as a serial port that
+  carries the emulator's log messages, and in USB drive mode also as a drive.
+- The touch screen and the buttons of the Touch Deck are not used.
 
 ## Memory
 

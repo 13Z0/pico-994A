@@ -125,7 +125,7 @@ const int8_t g_settings_visibility_ti99[MOPT_COUNT] = {
     [MOPT_FONT_COLOR]                = 1,
     [MOPT_FONT_BACK_COLOR]           = 1,
     [MOPT_FRUITJAM_VUMETER]          = ENABLE_VU_METER,
-    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8),
+    [MOPT_FRUITJAM_VOLUME_CONTROL]   = (HW_CONFIG == 8 || HW_CONFIG == 19),
     [MOPT_DMG_PALETTE]               = 0,
     [MOPT_BORDER_MODE]               = 0,
     [MOPT_RAPID_FIRE_ON_A]           = 0,
@@ -1476,7 +1476,7 @@ static void update_ti_joysticks(void)
                 {
                     settings.flags.displayFrameRate = !settings.flags.displayFrameRate;
                 }
-#if HW_CONFIG == 8
+#if HW_CONFIG == 8 || HW_CONFIG == 19
                 else if (pushed & LEFT)
                 {
                     settings.fruitjamVolumeLevel = std::max((int8_t)-63, (int8_t)(settings.fruitjamVolumeLevel - 1));
@@ -1499,9 +1499,11 @@ static void update_ti_joysticks(void)
                 {
 #if EXT_AUDIO_IS_ENABLED && !HSTX
                     settings.flags.useExtAudio = !settings.flags.useExtAudio;
-#else
+#elif !FRENS_LCD
                     settings.flags.useExtAudio = 0;
 #endif
+                    // On the LCD (FRENS_LCD) sound always goes to the DAC: there is no HDMI audio to
+                    // switch to.
                 }
 #if ENABLE_VU_METER
                 else if (pushed & RIGHT)
@@ -1663,7 +1665,7 @@ int main()
     printf("pico-994A (TI-99/4A) %s\n", SWVERSION);
     printf("Build date: %s  time: %s\n", __DATE__, __TIME__);
     printf("CPU freq: %d kHz\n", clock_get_hz(clk_sys) / 1000);
-#if HSTX
+#if FRENS_HDMI
     printf("HSTX freq: %d\n", clock_get_hz(clk_hstx) / 1000);
 #endif
     printf("Stack size: %d bytes\n", PICO_STACK_SIZE);
