@@ -484,13 +484,7 @@ static void build_palette(void)
         uint8_t r = TMS9918A_palette[i * 3 + 0];
         uint8_t g = TMS9918A_palette[i * 3 + 1];
         uint8_t b = TMS9918A_palette[i * 3 + 2];
-#if HSTX
-        // HSTX framebuffer is RGB555
-        ti99_palette[i] = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
-#else
-        // PicoDVI framebuffer is RGB444 in the low 12 bits
-        ti99_palette[i] = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
-#endif
+        ti99_palette[i] = FRENS_RGB(r, g, b); // RGB555 (HDMI, LCD) or RGB444 (PicoDVI)
     }
 }
 
@@ -500,11 +494,7 @@ static void build_palette(void)
 // area is refreshed once per frame.
 static inline WORD *get_display_line(int y)
 {
-#if HSTX
-    return hstx_getlineFromFramebuffer(y);
-#else
-    return &Frens::framebuffer[y * 320];
-#endif
+    return Frens::Video::fbLine(y);
 }
 
 // Top and bottom margins take the backdrop colour, so the picture sits inside a border
@@ -1539,12 +1529,7 @@ static void processPerFrame(void)
 #if NES_PIN_CLK != -1
     nespad_read_start();
 #endif
-    auto count =
-#if !HSTX
-        dvi_->getFrameCounter();
-#else
-        hstx_getframecounter();
-#endif
+    auto count = Frens::Video::frameCount();
     Frens::blinkLed((count / 60) & 1);
 #if NES_PIN_CLK != -1
     nespad_read_finish();
